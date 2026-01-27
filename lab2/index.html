@@ -1,0 +1,303 @@
+<think>
+First, the game needs to be a modern, beautiful game like XO (Tic-Tac-Toe), Memory Match, or a simple Quiz. I need to choose one. Tic-Tac-Toe is simple and fits well. It can support 1 or 2 players easily.
+
+</think>```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة XO - Tic-Tac-Toe</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            direction: rtl;
+        }
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .start-screen {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        .start-screen h1 {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        .start-screen label {
+            display: block;
+            margin: 10px 0 5px;
+            font-weight: bold;
+        }
+        .start-screen input, .start-screen select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        .start-screen button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: background 0.3s;
+        }
+        .start-screen button:hover {
+            background: #45a049;
+        }
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+        }
+        .players {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .player {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            flex: 1;
+            margin: 0 10px;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+        .cell {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            font-size: 3em;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .status {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .reset-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+        .reset-btn:hover {
+            background: #d32f2f;
+        }
+        footer {
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9em;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+        @media (max-width: 600px) {
+            .start-screen h1 {
+                font-size: 2em;
+            }
+            .board {
+                max-width: 250px;
+            }
+            .cell {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="start-screen" class="start-screen">
+            <h1>لعبة XO</h1>
+            <label for="players">عدد اللاعبين:</label>
+            <select id="players">
+                <option value="1">لاعب واحد</option>
+                <option value="2">لاعبان</option>
+            </select>
+            <label for="player1">اسم اللاعب الأول:</label>
+            <input type="text" id="player1" placeholder="أدخل اسمك">
+            <label for="player2" id="player2-label" style="display: none;">اسم اللاعب الثاني:</label>
+            <input type="text" id="player2" placeholder="أدخل اسمك" style="display: none;">
+            <button onclick="startGame()">ابدأ اللعبة</button>
+        </div>
+        <div id="game-screen" class="game-screen">
+            <div class="players">
+                <div class="player" id="player1-display">اللاعب 1: X</div>
+                <div class="player" id="player2-display">اللاعب 2: O</div>
+            </div>
+            <div class="status" id="status">دور اللاعب 1</div>
+            <div class="board" id="board">
+                <button class="cell" data-index="0"></button>
+                <button class="cell" data-index="1"></button>
+                <button class="cell" data-index="2"></button>
+                <button class="cell" data-index="3"></button>
+                <button class="cell" data-index="4"></button>
+                <button class="cell" data-index="5"></button>
+                <button class="cell" data-index="6"></button>
+                <button class="cell" data-index="7"></button>
+                <button class="cell" data-index="8"></button>
+            </div>
+            <button class="reset-btn" onclick="resetGame()">إعادة اللعبة</button>
+        </div>
+    </div>
+    <footer>
+        <p>الطالب: MUHANNAD ABBAS MOHAMMED NAHLAH (مهند عباس محمد نحله)</p>
+        <p>رقم الطالب: 44610500</p>
+        <p>مشرف: Mohammed Ahmed Jabali</p>
+    </footer>
+    <script>
+        let players = 1;
+        let player1Name = '';
+        let player2Name = 'الحاسوب';
+        let currentPlayer = 'X';
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+
+        document.getElementById('players').addEventListener('change', function() {
+            players = parseInt(this.value);
+            const player2Label = document.getElementById('player2-label');
+            const player2Input = document.getElementById('player2');
+            if (players === 1) {
+                player2Label.style.display = 'none';
+                player2Input.style.display = 'none';
+            } else {
+                player2Label.style.display = 'block';
+                player2Input.style.display = 'block';
+            }
+        });
+
+        function startGame() {
+            player1Name = document.getElementById('player1').value || 'اللاعب 1';
+            if (players === 2) {
+                player2Name = document.getElementById('player2').value || 'اللاعب 2';
+            }
+            document.getElementById('player1-display').textContent = `${player1Name}: X`;
+            document.getElementById('player2-display').textContent = `${player2Name}: O`;
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            updateStatus();
+        }
+
+        function updateStatus() {
+            const status = document.getElementById('status');
+            if (currentPlayer === 'X') {
+                status.textContent = `دور ${player1Name}`;
+            } else {
+                status.textContent = `دور ${player2Name}`;
+            }
+        }
+
+        function handleCellClick(event) {
+            const index = event.target.dataset.index;
+            if (board[index] !== '' || !gameActive) return;
+            board[index] = currentPlayer;
+            event.target.textContent = currentPlayer;
+            if (checkWinner()) {
+                gameActive = false;
+                const winner = currentPlayer === 'X' ? player1Name : player2Name;
+                document.getElementById('status').textContent = `فاز ${winner}!`;
+                return;
+            }
+            if (board.every(cell => cell !== '')) {
+                gameActive = false;
+                document.getElementById('status').textContent = 'تعادل!';
+                return;
+            }
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateStatus();
+            if (players === 1 && currentPlayer === 'O') {
+                setTimeout(aiMove, 500);
+            }
+        }
+
+        function aiMove() {
+            let available = board.map((cell, index) => cell === '' ? index : null).filter(val => val !== null);
+            if (available.length > 0) {
+                const randomIndex = available[Math.floor(Math.random() * available.length)];
+                board[randomIndex] = 'O';
+                document.querySelector(`[data-index="${randomIndex}"]`).textContent = 'O';
+                if (checkWinner()) {
+                    gameActive = false;
+                    document.getElementById('status').textContent = `فاز ${player2Name}!`;
+                    return;
+                }
+                if (board.every(cell => cell !== '')) {
+                    gameActive = false;
+                    document.getElementById('status').textContent = 'تعادل!';
+                    return;
+                }
+                currentPlayer = 'X';
+                updateStatus();
+            }
+        }
+
+        function checkWinner() {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            return winPatterns.some(pattern => {
+                return pattern.every(index => board[index] === currentPlayer);
+            });
+        }
+
+        function resetGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            document.querySelectorAll('.cell').forEach(cell => cell.textContent = '');
+            updateStatus();
+        }
+
+        document.querySelectorAll('.cell').forEach(cell => cell.addEventListener('click', handleCellClick));
+    </script>
+</body>
+</html>
+```
